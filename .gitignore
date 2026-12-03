@@ -1,0 +1,20 @@
+# Python / environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Downloadable or large files (see README for where to get them)
+yolov8*.pt
+data/*
+!data/synthetic/
+runs/
+*.log
+
+# Third-party material not ours to redistribute
+AI-Integrated_Smart_Bandage*.pdf
+
+# Office lock files and local backups
+~$*
+paper/*_backup_*.docx
+paper/RailGuard_Presentation.pptx
