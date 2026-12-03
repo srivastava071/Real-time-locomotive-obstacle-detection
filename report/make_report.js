@@ -589,7 +589,7 @@ add(...table("Contribution of each team member", [2000, 2100, 2100, 2100], [
   ["Modules", "Risk engine and alerts; pipeline integration and HUD", "Dataset preparation, YOLOv8 fine-tuning, detection and tracking", "Rail detection, distance estimation, synthetic evaluation"],
   ["Report chapters", "1, 4, 5.6–5.7, 8", "Abstract, 2, 3, 5.3–5.4", "5.2, 5.5, 6, 7, appendices"],
   ["Experiments", "Alert logic tests; live demo", "Training and mAP evaluation; dataset re-split", "Synthetic scene; real-video tests"],
-  ["Presentation", "Slides 1–3, 9, 14, 17", "Slides 4–5, 7, 10–11, 16", "Slides 6, 8, 12–13, 15"],
+  ["Presentation (in order: Anurag, Himanshu, Siddhank)", "Slides 7–12", "Slides 1–6", "Slides 13–17"],
 ], { size: 18 }));
 
 // ================================================================ DOCUMENT
