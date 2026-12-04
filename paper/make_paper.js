@@ -109,25 +109,34 @@ function ref(n, text) {
 // ---------- title block (single column) ----------
 const noBorder = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
 const noBorders = { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder };
-const authors = [["Himanshu Srivastava", "srivastavahimanshu071@gmail.com"], ["Anurag Patel", "iamanuragpatel13@gmail.com"], ["Siddhank Kashyap", "siddhankkashyap@gmail.com"]];
+const CSE = "School of Computer Science and Engineering";
+const authors = [
+  ["Himanshu Srivastava", CSE, "srivastavahimanshu071@gmail.com"],
+  ["Anurag Patel", CSE, "iamanuragpatel13@gmail.com"],
+  ["Siddhank Kashyap", CSE, "siddhankkashyap@gmail.com"],
+  ["Jobanpreet Singh", "School of AI and Emerging Technologies", "jobanpreet1992@gmail.com"],
+];
 const authorCellW = 3422;
+const authorCell = (author) => new TableCell({
+  borders: noBorders,
+  width: { size: authorCellW, type: WidthType.DXA },
+  children: author ? [
+    new Paragraph({ children: [run(author[0], { size: 22 })], alignment: AlignmentType.CENTER }),
+    new Paragraph({ children: [run(author[1], { size: 18, italics: true })], alignment: AlignmentType.CENTER }),
+    new Paragraph({ children: [run("Lovely Professional University", { size: 18, italics: true })], alignment: AlignmentType.CENTER }),
+    new Paragraph({ children: [run("Phagwara, Punjab, India", { size: 18 })], alignment: AlignmentType.CENTER }),
+    new Paragraph({ children: [run(author[2], { size: 18 })], alignment: AlignmentType.CENTER, spacing: { after: 160 } }),
+  ] : [new Paragraph({ children: [] })],
+});
+// IEEE layout: three authors on the first row, the fourth centred below
 const authorTable = new Table({
   width: { size: authorCellW * 3, type: WidthType.DXA },
   columnWidths: [authorCellW, authorCellW, authorCellW],
   alignment: AlignmentType.CENTER,
-  rows: [new TableRow({
-    children: authors.map(([a, email]) => new TableCell({
-      borders: noBorders,
-      width: { size: authorCellW, type: WidthType.DXA },
-      children: [
-        new Paragraph({ children: [run(a, { size: 22 })], alignment: AlignmentType.CENTER }),
-        new Paragraph({ children: [run("School of Computer Science and Engineering", { size: 18, italics: true })], alignment: AlignmentType.CENTER }),
-        new Paragraph({ children: [run("Lovely Professional University", { size: 18, italics: true })], alignment: AlignmentType.CENTER }),
-        new Paragraph({ children: [run("Phagwara, Punjab, India", { size: 18 })], alignment: AlignmentType.CENTER }),
-        new Paragraph({ children: [run(email, { size: 18 })], alignment: AlignmentType.CENTER }),
-      ],
-    })),
-  })],
+  rows: [
+    new TableRow({ children: authors.slice(0, 3).map(authorCell) }),
+    new TableRow({ children: [authorCell(null), authorCell(authors[3]), authorCell(null)] }),
+  ],
 });
 
 const titleSection = [
@@ -365,6 +374,6 @@ const doc = new Document({
 });
 
 Packer.toBuffer(doc).then((buf) => {
-  fs.writeFileSync(P("RailGuard_Research_Paper.docx"), buf);
+  fs.writeFileSync(process.env.OUT || P("RailGuard_Research_Paper.docx"), buf);
   console.log("written");
 });
