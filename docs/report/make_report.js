@@ -10,10 +10,10 @@ const {
   NumberFormat, SequentialIdentifier, LevelFormat, SectionType, TabStopType, Tab,
 } = require("docx");
 
-const ROOT = path.resolve(__dirname, "..");
+const ROOT = path.resolve(__dirname, "..", "..");
 const R = (...p) => path.join(ROOT, ...p);
 const FONT = "Times New Roman";
-const W = 8306; // text width in DXA (A4, 1.5" left, 1" right)
+const W = 9026; // text width in DXA (A4, 1" margins on both sides)
 
 // ---------------------------------------------------------------- helpers
 const run = (text, o = {}) => new TextRun({ text, font: FONT, size: o.size || 24, bold: o.bold, italics: o.italics, superScript: o.sup });
@@ -32,10 +32,10 @@ const numbered = (ref, parts) => new Paragraph({ children: runs(parts), numberin
 
 let chapterNo = 0, secNo = 0, subNo = 0;
 const H1 = (title) => { chapterNo++; secNo = 0; return [
-  new Paragraph({ children: [run(`CHAPTER ${chapterNo}`, { size: 28, bold: true })], alignment: AlignmentType.CENTER, pageBreakBefore: true, spacing: { after: 120 } }),
+  new Paragraph({ children: [run(`CHAPTER ${chapterNo}`, { size: 28, bold: true })], alignment: AlignmentType.CENTER, spacing: { before: 480, after: 120 }, keepNext: true, keepLines: true }),
   new Paragraph({ heading: HeadingLevel.HEADING_1, children: [run(`${chapterNo}. ${title.toUpperCase()}`, { size: 32, bold: true })], alignment: AlignmentType.CENTER, spacing: { after: 360 } }),
 ]; };
-const H1plain = (title) => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [run(title.toUpperCase(), { size: 32, bold: true })], alignment: AlignmentType.CENTER, pageBreakBefore: true, spacing: { after: 360 } });
+const H1plain = (title, newPage = true) => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [run(title.toUpperCase(), { size: 32, bold: true })], alignment: AlignmentType.CENTER, pageBreakBefore: newPage, spacing: { before: newPage ? 0 : 480, after: 240 } });
 const H2 = (title) => { secNo++; subNo = 0; return new Paragraph({ heading: HeadingLevel.HEADING_2, children: [run(`${chapterNo}.${secNo} ${title}`, { size: 28, bold: true })], spacing: { before: 240, after: 120 }, keepNext: true }); };
 const H3 = (title) => { subNo++; return new Paragraph({ heading: HeadingLevel.HEADING_3, children: [run(`${chapterNo}.${secNo}.${subNo} ${title}`, { size: 24, bold: true })], spacing: { before: 180, after: 100 }, keepNext: true }); };
 
@@ -101,12 +101,12 @@ const eq = (text, n) => new Paragraph({
 });
 
 // references come from the paper generator so both documents cite identically
-const paperSrc = fs.readFileSync(R("paper", "make_paper.js"), "utf8");
+const paperSrc = fs.readFileSync(R("docs", "paper", "make_paper.js"), "utf8");
 const a = paperSrc.indexOf("const refs = ["), b = paperSrc.indexOf("];", a) + 1;
 const REFS = JSON.parse(paperSrc.slice(a + "const refs = ".length, b));
 
 // results of the re-split (scene-grouped) evaluation, filled in once that run finishes
-const groupedFile = R("report", "grouped_results.json");
+const groupedFile = R("docs", "report", "grouped_results.json");
 const G = fs.existsSync(groupedFile) ? JSON.parse(fs.readFileSync(groupedFile, "utf8")) : null;
 
 const team = [["Himanshu Srivastava", "Reg. No. 12316299"], ["Anurag Patel", "Reg. No. 12315784"], ["Siddhank Kashyap", "Reg. No. 12310242"]];
@@ -115,47 +115,45 @@ const team = [["Himanshu Srivastava", "Reg. No. 12316299"], ["Anurag Patel", "Re
 const front = [];
 front.push(...blank(2),
   C(B("REAL-TIME OBSTACLE DETECTION AND COLLISION AVOIDANCE SYSTEM FOR LOCOMOTIVES USING FORWARD-FACING CAMERAS", { size: 32 }), { line: 300, after: 360 }),
-  C(I("A Project Report submitted in partial fulfilment of the requirements for the course"), { after: 60 }),
   C(B("Computer Vision"), { after: 480 }),
   C(run("Submitted by"), { after: 120 }),
   ...team.map(([n, r]) => C([B(n), run(`   (${r})`)], { after: 40 })),
   ...blank(1),
   C(run("Under the guidance of"), { after: 60 }),
   C(B("Jobanpreet Singh"), { after: 20 }),
-  C(run("Course Instructor, School of Computer Science and Engineering"), { after: 600 }),
-  C(B("SCHOOL OF COMPUTER SCIENCE AND ENGINEERING", { size: 26 }), { after: 40 }),
+  C(run("Course Instructor, School of AI and Emerging Technologies"), { after: 600 }),
+  C(B("SCHOOL OF AI AND EMERGING TECHNOLOGIES", { size: 26 }), { after: 40 }),
   C(B("LOVELY PROFESSIONAL UNIVERSITY", { size: 26 }), { after: 40 }),
   C(run("Phagwara, Punjab, India"), { after: 40 }),
   C(run("December 2026")),
 );
 
 front.push(H1plain("Certificate"),
-  P("This is to certify that the project report entitled “Real-Time Obstacle Detection and Collision Avoidance System for Locomotives Using Forward-Facing Cameras”, submitted by Himanshu Srivastava, Anurag Patel and Siddhank Kashyap, is a record of the work carried out by them under my supervision for the course Computer Vision at the School of Computer Science and Engineering, Lovely Professional University. To the best of my knowledge, the work has not been submitted elsewhere for any other course or degree."),
-  ...blank(4),
+  P("This is to certify that the project report entitled “Real-Time Obstacle Detection and Collision Avoidance System for Locomotives Using Forward-Facing Cameras”, submitted by Himanshu Srivastava, Anurag Patel and Siddhank Kashyap, is a record of the work carried out by them under my supervision for the course Computer Vision at the School of AI and Emerging Technologies, Lovely Professional University. To the best of my knowledge, the work has not been submitted elsewhere for any other course or degree."),
+  ...blank(2),
   new Paragraph({ children: [run("Jobanpreet Singh"), new TextRun({ children: [new Tab(), "Date: ____________"], font: FONT, size: 24 })], tabStops: [{ type: TabStopType.RIGHT, position: W }] }),
-  P("Course Instructor, School of Computer Science and Engineering"),
+  P("Course Instructor, School of AI and Emerging Technologies"),
   P("Lovely Professional University"),
 );
 
-front.push(H1plain("Declaration"),
+front.push(H1plain("Declaration", false),
   P("We hereby declare that the project report entitled “Real-Time Obstacle Detection and Collision Avoidance System for Locomotives Using Forward-Facing Cameras” is a record of our own work carried out as part of the course Computer Vision. The experiments, measurements and results reported here were produced by us. All other sources, datasets and software used are acknowledged and cited in the references."),
-  ...blank(3),
-  ...team.map(([n, r]) => new Paragraph({ children: [run(`${n}  (${r})`), new TextRun({ children: [new Tab(), "Signature: ____________"], font: FONT, size: 24 })], tabStops: [{ type: TabStopType.RIGHT, position: W }], spacing: { after: 360 } })),
+  ...blank(1),
+  ...team.map(([n, r]) => P(`${n}  (${r})`, { after: 80 })),
 );
 
 front.push(H1plain("Acknowledgement"),
-  P("We thank our course instructor, Jobanpreet Singh, for the direction and feedback given throughout this project, and the School of Computer Science and Engineering, Lovely Professional University, for the opportunity to work on a problem of real public importance."),
+  P("We thank our course instructor, Jobanpreet Singh, for the direction and feedback given throughout this project, and the School of AI and Emerging Technologies, Lovely Professional University, for the opportunity to work on a problem of real public importance."),
   P("We are grateful to the creators of the open resources this work is built on: the Ultralytics YOLOv8 and ByteTrack projects, OpenCV, PyTorch, the Railway Research team who published their obstacle dataset on Roboflow Universe under CC BY 4.0, and the people who share train-camera footage publicly, without which testing on real railway scenes would not have been possible."),
-  P("AI-based coding and writing assistants were used during development and drafting. All experiments were run, and all results checked and verified, by the authors. [Keep or remove this paragraph according to the university's policy on AI tools.]"),
-  ...blank(2),
+  P("AI-based coding and writing assistants were used during development and drafting. All experiments were run, and all results checked and verified, by the authors."),
   P("Himanshu Srivastava, Anurag Patel, Siddhank Kashyap", { align: AlignmentType.RIGHT }),
 );
 
-front.push(H1plain("Abstract"),
-  P("A train needs hundreds of metres to stop, so a person, animal or fallen tree on the line is often seen by the loco pilot too late. Indian Railways recorded more than 26,000 cattle run-over cases in each of three recent years, and existing protection systems such as Kavach supervise signals and speed but do not look for unexpected obstacles. This project builds RailGuard, a camera-only driver-assistance prototype that runs in real time on an ordinary laptop CPU."),
+front.push(H1plain("Abstract", false),
+  P("A train needs hundreds of metres to stop, so a person, animal or fallen tree on the line is often seen by the loco pilot too late. Indian Railways recorded more than 26,000 cattle run-over cases in each of three recent years, and existing protection systems such as Kavach supervise signals and speed but do not look for unexpected obstacles. This project builds RailGuard, a camera-only driver-assistance prototype that runs in near real time on an ordinary laptop CPU."),
   P("For every frame from a forward-facing camera the system finds the running rails with classical computer vision (CLAHE, Canny edges, probabilistic Hough transform and line fitting) and turns them into a danger corridor; detects and tracks obstacles with YOLOv8 and ByteTrack, adding a re-linking step for identities that the tracker loses; estimates each obstacle's distance from one camera by fusing an object-size prior with ground-plane geometry; tests whether the obstacle is on the track or about to step onto it; and compares distance and time-to-collision with the train's stopping distance to issue one of five alert levels, from CLEAR to EMERGENCY."),
-  P(G ? `A YOLOv8n model fine-tuned on a 619-image railway obstacle dataset reached 0.960 mAP@0.5 on the dataset's original test split. We found that 46 of those 67 test images had a near-duplicate in the training set, so we re-split the data by scene; on the clean split the model scores ${G.all.map50.toFixed(3)} mAP@0.5, which we treat as the honest figure. On a synthetic scene with exact ground truth the mean distance error is 0.33 m within 60 m, the warning is raised 57 m ahead of a 51.4 m stopping distance at 30 km/h, and a bystander beside the track never triggers an alert. On real train-camera footage the system warns for 5 of 6 people-crossing events at about 7.6 frames per second and stays silent on 1,436 frames of clear Indian track. The main limitation found is detection range, about 60 m with a single wide camera, which is enough at low speed but not for high-speed main-line running.`
-    : "A YOLOv8n model fine-tuned on a 619-image railway obstacle dataset reached 0.960 mAP@0.5 on the dataset's original test split; we found that this split leaks near-duplicate images from training into testing, and report a re-evaluation on a scene-grouped split. On a synthetic scene with exact ground truth the mean distance error is 0.33 m within 60 m, the warning is raised 57 m ahead of a 51.4 m stopping distance at 30 km/h, and a bystander beside the track never triggers an alert. On real train-camera footage the system warns for 5 of 6 people-crossing events at about 7.6 frames per second and stays silent on 1,436 frames of clear Indian track. The main limitation found is detection range, about 60 m with a single wide camera."),
+  P(G ? `A YOLOv8n model fine-tuned on a 619-image railway obstacle dataset reached 0.960 mAP@0.5 on the dataset's original test split. We found that 46 of those 67 test images had a near-duplicate in the training set, so we re-split the data by scene; on the clean split the model scores ${G.all.map50.toFixed(3)} mAP@0.5, which we treat as the honest figure. On a synthetic scene with exact ground truth the mean distance error is 0.33 m within 60 m, the warning fired at an estimated obstacle distance of 57.3 m against a 51.4 m stopping distance at 30 km/h, and a bystander beside the track never triggers an alert. On real train-camera footage the system warns for 5 of 6 people-crossing events at about 7.6 frames per second and stays silent on 1,436 frames of clear Indian track. The main limitation found is detection range, about 60 m with a single wide camera, which is enough at low speed but not for high-speed main-line running.`
+    : "A YOLOv8n model fine-tuned on a 619-image railway obstacle dataset reached 0.960 mAP@0.5 on the dataset's original test split; we found that this split leaks near-duplicate images from training into testing, and report a re-evaluation on a scene-grouped split. On a synthetic scene with exact ground truth the mean distance error is 0.33 m within 60 m, the warning fired at an estimated obstacle distance of 57.3 m against a 51.4 m stopping distance at 30 km/h, and a bystander beside the track never triggers an alert. On real train-camera footage the system warns for 5 of 6 people-crossing events at about 7.6 frames per second and stays silent on 1,436 frames of clear Indian track. The main limitation found is detection range, about 60 m with a single wide camera."),
   P([B("Keywords: "), run("railway safety, obstacle detection, YOLOv8, ByteTrack, Hough transform, monocular distance estimation, collision warning, computer vision.")]),
 );
 
@@ -163,9 +161,9 @@ front.push(H1plain("Table of Contents"),
   new TableOfContents("Table of Contents", { hyperlink: true, headingStyleRange: "1-3" }),
   H1plain("List of Figures"),
   new TableOfContents("List of Figures", { hyperlink: true, captionLabelIncludingNumbers: "Figure" }),
-  H1plain("List of Tables"),
+  H1plain("List of Tables", false),
   new TableOfContents("List of Tables", { hyperlink: true, captionLabelIncludingNumbers: "Table" }),
-  H1plain("List of Abbreviations"),
+  H1plain("List of Abbreviations", false),
   ...table("Abbreviations used in this report", [1600, 6700], [
     ["Term", "Meaning"],
     ["ATP", "Automatic Train Protection"], ["CLAHE", "Contrast Limited Adaptive Histogram Equalisation"],
@@ -238,9 +236,9 @@ add(H1("System Requirements"));
 add(H2("Hardware Requirements"));
 add(...table("Hardware requirements", [2300, 3000, 3000], [
   ["Component", "Used in this project", "For on-train use"],
-  ["Processor", "Laptop CPU (x86-64), no GPU", "Embedded GPU (e.g. NVIDIA Jetson)"],
+  ["Processor", "Intel Core i5-1235U laptop CPU, no GPU", "Embedded GPU (e.g. NVIDIA Jetson)"],
   ["Camera", "Recorded 720p train-camera videos; laptop webcam for the live demo", "Forward-facing camera at the front of the locomotive; telephoto and thermal for long range"],
-  ["Memory / storage", "8 GB RAM or more recommended; about 2 GB for code, model and videos", "Same, plus storage for event recording"],
+  ["Memory / storage", "16 GB RAM; about 2 GB for code, model and videos", "Same, plus storage for event recording"],
   ["Display", "Laptop screen (live window)", "Cab display and buzzer"],
 ]));
 add(H2("Software Requirements"));
@@ -278,13 +276,13 @@ add(H2("Non-Functional Requirements"));
 add(H1("System Design"));
 add(H2("System Architecture"));
 add(P("RailGuard processes each frame through a fixed pipeline of five stages (Figure 1). Classical image processing finds the rails, a neural network finds and tracks the obstacles, geometry gives their distance, and simple physics decides the alert. Keeping the stages separate means that each can be tested and improved on its own."));
-add(...figure(R("paper", "fig_flowchart.png"), 1131, 1971, "Per-frame processing pipeline of RailGuard", 300));
+add(...figure(R("docs", "paper", "fig_flowchart.png"), 1131, 1971, "Per-frame processing pipeline of RailGuard", 200));
 add(H2("Data Flow Diagram – Level 0"));
 add(P("At the highest level (Figure 2) the system receives video frames from the camera and parameters from the operator, and sends alerts to the loco pilot and records to a log."));
-add(...figure(R("report", "fig_dfd0.png"), 1750, 800, "Data flow diagram, level 0 (context diagram)"));
+add(...figure(R("docs", "report", "fig_dfd0.png"), 1750, 800, "Data flow diagram, level 0 (context diagram)"));
 add(H2("Data Flow Diagram – Level 1"));
 add(P("Figure 3 breaks the system into its five processes. Rail detection (1.0) and detection and tracking (2.0) both work on the raw frame; distance estimation (3.0) uses the boxes and the camera parameters; risk assessment (4.0) combines corridor, boxes, distances and train speed; display and logging (5.0) produces the HUD and the records."));
-add(...figure(R("report", "fig_dfd1.png"), 1800, 1500, "Data flow diagram, level 1"));
+add(...figure(R("docs", "report", "fig_dfd1.png"), 1800, 1500, "Data flow diagram, level 1", 400));
 add(H2("Module Description"));
 add(...table("Modules of the system", [2300, 2100, 1900, 2000], [
   ["Module (file)", "Responsibility", "Input", "Output"],
@@ -467,7 +465,7 @@ add(...table("Stock vs fine-tuned model, person class, original test split", [27
   ["YOLOv8n (fine-tuned)", "0.948", "0.815", "0.929", "0.443"],
 ]));
 add(...figure(R("results", "figures", "BoxPR_curve_test.png"), 2250, 1500, "Precision–recall curves on the original test split"));
-add(...figure(R("results", "figures", "confusion_matrix_normalized.png"), 3000, 2250, "Normalised confusion matrix of the fine-tuned detector"));
+add(...figure(R("results", "figures", "confusion_matrix_normalized.png"), 3000, 2250, "Normalised confusion matrix of the fine-tuned detector", 400));
 add(H3("Re-evaluation on a scene-grouped split"));
 if (G) {
   add(P(`Because 46 of the 67 original test images had near-duplicates in training, the figures above overstate generalisation. On the scene-grouped split (${G.split.train} training, ${G.split.valid} validation and ${G.split.test} test images, with no scene shared between splits), the model retrained in the same way gives the results in the table below. ${G.comment}`));
@@ -484,8 +482,8 @@ if (G) {
 }
 add(H2("Distance Estimation"));
 add(P("On the synthetic scene (YOLOv8n, 1280 px input) the mean absolute distance error was 0.33 m (0.9%): 0.09 m between 0 and 20 m, 0.24 m between 20 and 40 m and 0.66 m between 40 and 60 m (figures below). The error grows with distance, as the theory predicts. Because the synthetic scene is rendered with the same camera model that the estimator assumes, this result verifies the implementation rather than real-world accuracy; a tape-measured experiment with a real camera is needed for that."));
-add(...figure(R("runs", "synthetic_1280", "eval", "distance_vs_gt.png"), 900, 480, "Estimated and true distance over time on the synthetic scene"));
-add(...figure(R("runs", "synthetic_1280", "eval", "distance_error.png"), 900, 480, "Absolute distance error by range"));
+add(...figure(R("results", "figures", "distance_vs_gt.png"), 900, 480, "Estimated and true distance over time on the synthetic scene"));
+add(...figure(R("results", "figures", "distance_error.png"), 900, 480, "Absolute distance error by range"));
 add(H2("Alert Timing"));
 add(P("The table below shows how input size and model affect detection range and alert timing at 30 km/h. With the nano model at 640 px the person was first detected 21 m away, far inside the 51.4 m stopping distance. Doubling the input size to 1280 px extended the range to 58 m, so the WARNING fired at 57.3 m and the EMERGENCY at 50.0 m, just in time, at the cost of a lower frame rate (see the alert timeline below). The bystander never caused an alert in any configuration."));
 add(...table("Synthetic scene at 30 km/h (stopping distance 51.4 m)", [2300, 900, 1300, 1400, 1400, 1000], [
@@ -495,7 +493,7 @@ add(...table("Synthetic scene at 30 km/h (stopping distance 51.4 m)", [2300, 900
   ["YOLOv8n, 1280 px", "4.7", "58.0", "57.3", "50.0", "0"],
 ]));
 add(P(I("* Measured before the approach test and re-linking were added.", { size: 20 })));
-add(...figure(R("runs", "synthetic_1280", "eval", "risk_timeline.png"), 900, 390, "Alert level against true distance; the dotted line is the stopping distance"));
+add(...figure(R("results", "figures", "risk_timeline.png"), 900, 390, "Alert level against true distance; the dotted line is the stopping distance"));
 add(H2("Results on Real Train Footage"));
 add(P("Six people-crossing events were labelled in 58 s of train-front camera footage from a news compilation of near misses. The table below counts how many events reached WARNING or EMERGENCY and how many at least reached CAUTION. The approach test and re-linking raised YOLOv8n from 3 to 4 warned events, and YOLOv8s reached 5 of 6, with every event at least producing a horn. The eight YOLOv8s alert frames outside the labelled events were for a car at a level crossing and a person beside the track at night, both arguably real hazards. Because the thresholds were refined while inspecting this clip, these numbers are optimistic and should be confirmed on unseen footage."));
 add(...table("Real train-camera clip, six people-crossing events", [2500, 1500, 1500, 1500, 1300], [
@@ -519,7 +517,7 @@ add(...table("Processing speed on the laptop CPU", [3300, 2500, 2500], [
   ["YOLOv8n, 1280 px", "≈ 4.7–5.6", "Longest range"],
   ["YOLOv8m, 640 px", "2.4", "Too slow for real time on CPU"],
 ]));
-add(...figure(R("runs", "synthetic_1280", "eval", "latency.png"), 900, 480, "Processing latency per frame (YOLOv8n, 1280 px)"));
+add(...figure(R("results", "figures", "latency.png"), 900, 480, "Processing latency per frame (YOLOv8n, 1280 px)"));
 add(H2("Comparison with Existing Approaches"));
 add(...table("Comparison with existing approaches", [2300, 1150, 1150, 1250, 1250, 1200], [
   ["Feature", "Track circuit", "Kavach", "LiDAR / radar", "Rail Vision*", "RailGuard"],
@@ -564,14 +562,14 @@ add(H2("Future Scope"));
   ["Real-world validation: ", "distance measured against a tape at known distances, and testing on Indian footage of cattle, elephants and level crossings."]].forEach(([h, t]) => add(bullet([B(h), run(t)])));
 
 // ---------- References
-add(H1plain("References"));
+add(H1plain("References", false));
 REFS.forEach((r, i) => add(new Paragraph({
   children: [run(`[${i + 1}]`, { size: 22 }), new TextRun({ children: [new Tab()], font: FONT, size: 22 }), run(r, { size: 22 })],
   tabStops: [{ type: TabStopType.LEFT, position: 567 }], indent: { left: 567, hanging: 567 }, spacing: { after: 100, line: 276 },
 })));
 
 // ---------- Appendices
-add(H1plain("Appendix A: How to Run the Project"));
+add(H1plain("Appendix A: How to Run the Project", false));
 add(P("Open a Command Prompt in the project folder. PowerShell blocks the activation script by default, so the virtual environment's Python is called directly."));
 const cmds = [
   ["Run on a real train-camera video with a live window (press q to stop):", ".venv\\Scripts\\python.exe run.py --source data/videos/train_cam_people_on_track_demo.mp4 --model yolov8s.pt --show"],
@@ -583,7 +581,7 @@ const cmds = [
 ];
 cmds.forEach(([t, c]) => { add(P(t, { after: 40 })); add(code([c])); add(P("", { after: 80 })); });
 add(P("Each run writes its output to runs/<name>/: the annotated video, log.csv with every detection, and summary.json with frame rate and alert counts. Useful options are --speed (km/h), --decel (m/s²), --imgsz (640 or 1280), --hfov and --cam-height for the camera, and --model to choose the weights."));
-add(H1plain("Appendix B: Division of Work"));
+add(H1plain("Appendix B: Division of Work", false));
 add(...table("Contribution of each team member", [2000, 2100, 2100, 2100], [
   ["", "Himanshu Srivastava", "Anurag Patel", "Siddhank Kashyap"],
   ["Modules", "Risk engine and alerts; pipeline integration and HUD", "Dataset preparation, YOLOv8 fine-tuning, detection and tracking", "Rail detection, distance estimation, synthetic evaluation"],
@@ -592,10 +590,12 @@ add(...table("Contribution of each team member", [2000, 2100, 2100, 2100], [
   ["Presentation (in order: Anurag, Himanshu, Siddhank)", "Slides 7–12", "Slides 1–6", "Slides 13–17"],
 ], { size: 18 }));
 
+add(P([B("Annexure: "), run("the research paper prepared from this project follows on the next pages.")], { before: 240 }));
+
 // ================================================================ DOCUMENT
 const footer = (fmt) => new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 20 })] })] });
 const header = new Header({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [run("RailGuard: Obstacle Detection and Collision Warning for Locomotives", { size: 18, italics: true })] })] });
-const page = { size: { width: 11906, height: 16838 }, margin: { top: 1440, bottom: 1440, left: 2160, right: 1440, header: 720, footer: 720 } };
+const page = { size: { width: 11906, height: 16838 }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440, header: 720, footer: 720 } };
 
 const doc = new Document({
   creator: "Himanshu Srivastava, Anurag Patel, Siddhank Kashyap",
@@ -621,7 +621,7 @@ const doc = new Document({
 });
 
 Packer.toBuffer(doc).then((buf) => {
-  const out = process.env.OUT || R("report", "RailGuard_Project_Report.docx");
+  const out = process.env.OUT || R("docs", "report", "RailGuard_Project_Report.docx");
   fs.writeFileSync(out, buf);
   console.log("written", out, G ? "(with grouped results)" : "(grouped results pending)");
 });

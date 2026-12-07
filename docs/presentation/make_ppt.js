@@ -7,9 +7,9 @@ const fa = require("react-icons/fa");
 const gi = require("react-icons/gi");
 const { applyTheme } = require("C:/Users/hp/AppData/Local/Claude-Data/anthropicpbc.claude_fnn82j28hfe8t/local-agent-mode-sessions/skills-plugin/d269ec5d-9d94-476d-b061-1c6699b32d7c/0217559c-51a2-477b-ae1f-996ecab8bc43/skills/pptx/scripts/apply_theme.js");
 
-const ROOT = "C:/Users/hp/Documents/sem7/computer_vision_ca";
-const IMG = (f) => path.join(ROOT, "paper", f);
-const OUT = process.env.OUT || path.join(ROOT, "paper", "RailGuard_Presentation.pptx");
+const ROOT = path.resolve(__dirname, "..", "..");
+const IMG = (f) => path.join(ROOT, "docs", "paper", f);
+const OUT = process.env.OUT || path.join(__dirname, "RailGuard_Presentation.pptx");
 
 // Railway-signal palette: charcoal dominates, amber accent, signal colours for alert levels.
 const THEME = {
@@ -90,7 +90,7 @@ async function icon(Comp, color, size = 256) {
     { text: "Using forward-facing cameras", options: { italic: true, color: C.accent1, breakLine: true } },
     { text: " ", options: { breakLine: true } },
     { text: "Himanshu Srivastava   |   Anurag Patel   |   Siddhank Kashyap", options: { breakLine: true } },
-    { text: "Computer Vision Project  |  School of Computer Science and Engineering, LPU  |  Course Instructor: Jobanpreet Singh" },
+    { text: "Computer Vision Project  |  School of AI and Emerging Technologies, LPU  |  Course Instructor: Jobanpreet Singh" },
   ], { placeholder: "body" });
   circleIcon(s, I.train, 11.3, 0.6, 1.2, C.accent1, "Title train");
   s.addNotes("Introduce the team and the topic: a camera on the front of a train that acts as a second pair of eyes for the loco pilot.");

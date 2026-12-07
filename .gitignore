@@ -16,5 +16,7 @@ AI-Integrated_Smart_Bandage*.pdf
 
 # Office lock files and local backups
 ~$*
-paper/*_backup_*.docx
-paper/RailGuard_Presentation.pptx
+docs/**/*_backup_*.docx
+
+# Personal presentation notes
+Himanshu_Presentation_Guide.pdf

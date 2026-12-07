@@ -5,8 +5,8 @@ const {
   AlignmentType, WidthType, BorderStyle, SectionType, Tab, TabStopType, ShadingType,
 } = require("docx");
 
-const ROOT = "C:/Users/hp/Documents/sem7/computer_vision_ca";
-const P = (f) => path.join(ROOT, "paper", f);
+const ROOT = path.resolve(__dirname, "..", "..");
+const P = (f) => path.join(__dirname, f);
 const FONT = "Times New Roman";
 const COL_W = 4960; // DXA, one IEEE column on A4 with our margins
 
@@ -109,7 +109,7 @@ function ref(n, text) {
 // ---------- title block (single column) ----------
 const noBorder = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
 const noBorders = { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder };
-const CSE = "School of Computer Science and Engineering";
+const CSE = "School of AI and Emerging Technologies";
 const authors = [
   ["Himanshu Srivastava", CSE, "srivastavahimanshu071@gmail.com"],
   ["Anurag Patel", CSE, "iamanuragpatel13@gmail.com"],
